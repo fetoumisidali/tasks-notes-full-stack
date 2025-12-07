@@ -7,5 +7,10 @@ import lombok.Builder;
     @Created 12/6/2025
 */
 @Builder
-public record TaskResponse () {
+public record TaskResponse (
+        Long id,
+        String title,
+        String status,
+        String priority
+) {
 }

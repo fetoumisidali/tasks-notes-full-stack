@@ -5,9 +5,13 @@ package com.sidalifetoumi.tasks.tasks;
     @Created 12/6/2025
 */
 
+import com.sidalifetoumi.tasks.exceptions.ProjectNotFoundException;
+import com.sidalifetoumi.tasks.exceptions.TaskNotFoundException;
+import com.sidalifetoumi.tasks.projects.ProjectRepository;
 import com.sidalifetoumi.tasks.tasks.dto.CreateTaskRequest;
 import com.sidalifetoumi.tasks.tasks.dto.TaskResponse;
 import com.sidalifetoumi.tasks.tasks.dto.UpdateTaskRequest;
+import com.sidalifetoumi.tasks.tasks.enums.TaskStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,15 +21,22 @@ public class TaskServiceImpl implements TaskService{
 
     private final TaskRepository taskRepository;
     private final TaskMapper taskMapper;
+    private final ProjectRepository projectRepository;
 
-    public TaskServiceImpl(TaskRepository taskRepository, TaskMapper taskMapper) {
+    public TaskServiceImpl(TaskRepository taskRepository, TaskMapper taskMapper, ProjectRepository projectRepository) {
         this.taskRepository = taskRepository;
         this.taskMapper = taskMapper;
+        this.projectRepository = projectRepository;
     }
 
     @Override
     public TaskResponse createTask(CreateTaskRequest createTaskRequest) {
-        return null;
+        var project = projectRepository.findById(createTaskRequest.projectId())
+                .orElseThrow(() -> new ProjectNotFoundException("Project not found"));
+        var task = taskMapper.toEntity(createTaskRequest);
+        task.setProject(project);
+        var savedTask = taskRepository.save(task);
+        return taskMapper.toResponse(savedTask);
     }
 
     @Override
@@ -35,7 +46,24 @@ public class TaskServiceImpl implements TaskService{
 
     @Override
     public TaskResponse findTaskById(Long id) {
-        return null;
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new TaskNotFoundException("task not found"));
+        return taskMapper.toResponse(task);
+    }
+
+    @Override
+    public List<TaskResponse> findTasksByProjectId(Long projectId) {
+        if(!projectRepository.existsById(projectId)){
+            throw new ProjectNotFoundException("project not found");
+        }
+        return taskRepository
+                .findByProjectId(projectId)
+                .stream().map(taskMapper::toResponse).toList();
+    }
+
+    @Override
+    public List<TaskResponse> findTasksByStatusAndProjectId(TaskStatus status, Long projectId) {
+        return List.of();
     }
 
     @Override
@@ -46,5 +74,10 @@ public class TaskServiceImpl implements TaskService{
     @Override
     public void deleteTaskById(Long id) {
 
+    }
+
+    @Override
+    public TaskResponse updateTaskStatus(TaskStatus newStatus) {
+        return null;
     }
 }
