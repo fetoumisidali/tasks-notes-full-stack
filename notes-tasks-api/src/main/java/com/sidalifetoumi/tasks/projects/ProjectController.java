@@ -40,15 +40,15 @@ public class ProjectController {
         return projectService.findAllProjects();
     }
     @GetMapping("/{id}")
-    public ProjectResponse findProjectById(@RequestParam Long id){
+    public ProjectResponse findProjectById(@PathVariable Long id){
         return projectService.findProjectById(id);
     }
     @GetMapping("/{id}/tasks")
-    public List<TaskResponse> findAllProjectTasks(@RequestParam Long id){
+    public List<TaskResponse> findAllProjectTasks(@PathVariable Long id){
        return taskService.findTasksByProjectId(id);
     }
-    @GetMapping("/{id}/tasks")
-    public List<TaskResponse> findAllProjectTasksByStatus(@RequestParam Long id, @PathVariable TaskStatus status){
+    @GetMapping(value = "/{id}/tasks",params = "status")
+    public List<TaskResponse> findAllProjectTasksByStatus(@RequestParam TaskStatus status,@PathVariable Long id ){
         return taskService.findTasksByStatusAndProjectId(status,id);
     }
     @PutMapping
@@ -58,7 +58,7 @@ public class ProjectController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteProjectById(@RequestParam Long id){
+    public void deleteProjectById(@PathVariable Long id){
        projectService.deleteProjectById(id);
     }
 }

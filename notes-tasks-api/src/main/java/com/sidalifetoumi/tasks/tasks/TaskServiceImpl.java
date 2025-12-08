@@ -41,20 +41,23 @@ public class TaskServiceImpl implements TaskService{
 
     @Override
     public List<TaskResponse> findAllTasks() {
-        return List.of();
+
+        return taskRepository.findAll().
+                stream().map(taskMapper::toResponse)
+                .toList();
     }
 
     @Override
     public TaskResponse findTaskById(Long id) {
         Task task = taskRepository.findById(id)
-                .orElseThrow(() -> new TaskNotFoundException("task not found"));
+                .orElseThrow(() -> new TaskNotFoundException("Task not found"));
         return taskMapper.toResponse(task);
     }
 
     @Override
     public List<TaskResponse> findTasksByProjectId(Long projectId) {
         if(!projectRepository.existsById(projectId)){
-            throw new ProjectNotFoundException("project not found");
+            throw new ProjectNotFoundException("Project not found");
         }
         return taskRepository
                 .findByProjectId(projectId)
@@ -63,7 +66,9 @@ public class TaskServiceImpl implements TaskService{
 
     @Override
     public List<TaskResponse> findTasksByStatusAndProjectId(TaskStatus status, Long projectId) {
-        return List.of();
+
+        return taskRepository.findByStatusAndProjectId(status,projectId)
+                .stream().map(taskMapper::toResponse).toList();
     }
 
     @Override
@@ -73,7 +78,10 @@ public class TaskServiceImpl implements TaskService{
 
     @Override
     public void deleteTaskById(Long id) {
-
+        if(!projectRepository.existsById(id)){
+            throw new TaskNotFoundException("Task not found");
+        }
+        projectRepository.deleteById(id);
     }
 
     @Override
